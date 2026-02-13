@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Surprise for Motu</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffe6e6;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+#passwordScreen, #content {
+  width: 90vw;
+  max-width: 500px;
+  z-index: 20;
+}
+
+#heartBtn {
+  font-size: 15vw;
+  cursor: pointer;
+  color: red;
+  transition: transform 0.3s;
+}
+
+#heartBtn:hover {
+  transform: scale(1.2);
+}
+
+#passwordInputContainer {
+  display: none;
+  margin-top: 5vh;
+}
+
+#passwordInput {
+  padding: 4vw;
+  font-size: 5vw;
+  width: 100%;
+  border-radius: 10px;
+  border: 2px solid #d90000;
+  text-align: center;
+  margin-bottom: 4vw;
+}
+
+#unlockBtn {
+  padding: 4vw 8vw;
+  font-size: 5vw;
+  border: none;
+  border-radius: 10px;
+  background-color: #ff4d4d;
+  color: white;
+  cursor: pointer;
+}
+
+#passwordHint {
+  font-size: 4vw;
+  color: #d90000;
+  margin-top: 2vh;
+}
+
+#greeting {
+  font-size: 7vw;
+  color: #d90000;
+  margin-bottom: 5vh;
+}
+
+button {
+  padding: 4vw 8vw;
+  font-size: 5vw;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  position: absolute;
+  transition: transform 0.2s;
+  z-index: 10;
+}
+
+#yesBtn {
+  background-color: #ff4d4d;
+  color: white;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#noBtn {
+  background-color: #ccc;
+  color: #333;
+  left: 60%;
+  top: 50%;
+}
+
+.floating-heart, .bg-heart {
+  position: absolute;
+  width: 5vw;
+  height: 5vw;
+  background: red;
+  transform: rotate(-45deg);
+  animation: float 4s infinite;
+}
+
+.floating-heart::before,
+.floating-heart::after,
+.bg-heart::before,
+.bg-heart::after {
+  content: "";
+  position: absolute;
+  width: 5vw;
+  height: 5vw;
+  background: red;
+  border-radius: 50%;
+}
+
+.floating-heart::before, .bg-heart::before { top: -50%; left: 0; }
+.floating-heart::after, .bg-heart::after { left: 50%; top: 0; }
+
+@keyframes float {
+  0% { transform: translateY(0) rotate(-45deg); opacity: 1; }
+  100% { transform: translateY(-120vh) rotate(-45deg); opacity: 0; }
+}
+
+#valentineMessage, #surpriseMessage {
+  font-size: 5vw;
+  color: #d90000;
+  opacity: 0;
+  transition: opacity 1.5s;
+  margin-top: 5vh;
+  max-width: 90vw;
+  line-height: 1.3;
+  position: relative;
+  z-index: 20;
+}
+
+.slideshow {
+  margin-top: 5vh;
+  width: 80vw;
+  height: 40vh;
+  border: 3vw solid #fff;
+  border-radius: 5vw;
+  overflow: hidden;
+  display: none;
+  z-index: 15;
+}
+
+.slideshow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.slideshow img.active { display: block; }
+
+#surpriseMessage span {
+  border-right: 0.5vw solid #d90000;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<!-- Password Heart Screen -->
+<div id="passwordScreen">
+  <div id="heartBtn" onclick="showPassword()">💖</div>
+  <div id="passwordHint">Can you guess it correctly? 😉</div>
+  <div id="passwordInputContainer">
+    <input type="password" id="passwordInput" placeholder="Enter code">
+    <button id="unlockBtn" onclick="checkPassword()">Unlock 💖</button>
+  </div>
+</div>
+
+<!-- Valentine Content -->
+<div id="content" style="display:none;">
+  <div id="greeting">Will you be my Valentine? ❤️</div>
+  <button id="yesBtn">Yes ❤️</button>
+  <button id="noBtn">No ❌</button>
+  <div id="valentineMessage"></div>
+  <div id="surpriseMessage"><span></span></div>
+  <div class="slideshow" id="photoSlideshow">
+    <img src="photo1.jpg" class="active" alt="Photo 1">
+    <img src="photo2.jpg" alt="Photo 2">
+    <img src="photo3.jpg" alt="Photo 3">
+  </div>
+  <audio id="valentineMusic" loop>
+    <source src="love.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+const PASSWORD = "0109"; 
+let noClickCount = 0;
+let slideshowInterval;
+
+// Show password input when heart is clicked
+function showPassword(){
+  const container = document.getElementById('passwordInputContainer');
+  container.style.display = 'block';
+  document.getElementById('passwordInput').focus();
+}
+
+// Check password
+function checkPassword() {
+  const input = document.getElementById('passwordInput').value;
+  if(input === PASSWORD){
+    document.getElementById('passwordScreen').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+  } else {
+    alert("Oops! Try again 😘");
+  }
+}
+
+// YES/NO BUTTON INTERACTIONS
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const greeting = document.getElementById('greeting');
+const valentineMessageDiv = document.getElementById('valentineMessage');
+const surprise = document.getElementById('surpriseMessage');
+const slideshow = document.getElementById('photoSlideshow');
+const slides = document.querySelectorAll('.slideshow img');
+const music = document.getElementById('valentineMusic');
+const surpriseText = "Motu, every moment with you feels magical. Your smile lights up my world, your laughter is my favorite song, and your love completes me. I am so grateful for you and all the memories we share. Always love you, Motu… will make our journey beautiful together 💖";
+
+document.addEventListener('mousemove', moveNo);
+document.addEventListener('touchmove', moveNo);
+
+function moveNo(e) {
+  let clientX = e.clientX || e.touches[0].clientX;
+  let clientY = e.clientY || e.touches[0].clientY;
+  const noRect = noBtn.getBoundingClientRect();
+  const yesRect = yesBtn.getBoundingClientRect();
+  const distance = Math.hypot(clientX - (noRect.left + noRect.width/2), clientY - (noRect.top + noRect.height/2));
+
+  if(distance < 100) {
+    let x, y;
+    do {
+      x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+      y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+    } while (x + noBtn.offsetWidth > yesRect.left && x < yesRect.right &&
+             y + noBtn.offsetHeight > yesRect.top && y < yesRect.bottom);
+
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+
+    noClickCount++;
+    if(noClickCount === 5){
+      alert("Haha! You can’t say no to me, Motu! 😘💖");
+    }
+  }
+}
+
+// CLICK YES
+yesBtn.addEventListener('click', () => {
+  yesBtn.style.display = 'none';
+  noBtn.style.display = 'none';
+  greeting.style.display = 'none';
+
+  // Show valentine message including wedding info
+  const weddingDate = new Date("2022-09-01");
+  const today = new Date();
+  const diffDays = Math.floor(Math.abs(today - weddingDate) / (1000*60*60*24));
+  valentineMessageDiv.textContent = `Happy Valentine’s Day, Motu! ❤️
+Since our wedding on 01.09.2022, we’ve shared ${diffDays} beautiful days together, full of love, laughter, and memories. Every moment with you is magical, and I can’t wait for many more 💖`;
+  valentineMessageDiv.style.opacity = 1;
+
+  // Play music & start slideshow
+  music.play();
+  slideshow.style.display = 'block';
+  let current = 0;
+  slideshowInterval = setInterval(() => {
+    slides[current].classList.remove('active');
+    current = (current + 1) % slides.length;
+    slides[current].classList.add('active');
+  }, 4000);
+
+  // Floating hearts
+  for (let i=0;i<30;i++){
+    const heart = document.createElement('div');
+    heart.classList.add('floating-heart');
+    heart.style.left = Math.random()*window.innerWidth + 'px';
+    heart.style.animationDuration = (2 + Math.random()*3) + 's';
+    heart.style.background = `hsl(${Math.random()*360},70%,60%)`;
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),4000);
+  }
+
+  // Surprise message after 10s
+  setTimeout(() => {
+    clearInterval(slideshowInterval);
+    slideshow.style.display = 'none';
+    for(let i=0;i<20;i++){
+      const bgHeart = document.createElement('div');
+      bgHeart.classList.add('bg-heart');
+      bgHeart.style.left = Math.random()*100 + 'vw';
+      bgHeart.style.animationDuration = (5+Math.random()*5)+'s';
+      document.body.appendChild(bgHeart);
+      setTimeout(()=> bgHeart.remove(),12000);
+    }
+    surprise.style.opacity = 1;
+    typeMessage(surpriseText, surprise.querySelector('span'));
+  },10000);
+});
+
+function typeMessage(text, element){
+  let index=0;
+  const interval=setInterval(()=>{
+    element.textContent+=text[index];
+    index++;
+    if(index>=text.length) clearInterval(interval);
+  },60);
+}
+</script>
+</body>
+</html>
